@@ -6,7 +6,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import authRoutes from "#routes/auth.routes.js";
-
+import securityMiddleware from "#middleware/security.middleware.js";
 
 const app = express();
 
@@ -18,17 +18,20 @@ app.use(express.urlencoded({ extended: true}));
 app.use(cookieParser());
 app.use(morgan("combined", { stream: { write: (message) => logger.info(message.trim())}}));
 
+// MIDDLEWARE
+app.use(securityMiddleware);
+
 app.get("/", (req, res) => {
-  logger.info("Hello from acquistions!");
-  res.status(200).send("Hello from aqusitions api");
+    logger.info("Hello from acquistions!");
+    res.status(200).send("Hello from aqusitions api");
 });
 
 app.get("/health", (req, res) => {
-  res.status(200).json({ status: "OK", timestamp: new Date().toISOString(), uptime: process.uptime()});
+    res.status(200).json({ status: "OK", timestamp: new Date().toISOString(), uptime: process.uptime()});
 });
 
 app.get("/api", (req, res) => {
-  res.status(200).json({ message: "Acquistions API is running!"});
+    res.status(200).json({ message: "Acquistions API is running!"});
 });
 
 app.use("/api/auth", authRoutes);
