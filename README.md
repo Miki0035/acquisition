@@ -44,6 +44,7 @@ A Node.js/Express REST API for user acquisition with JWT authentication, built w
 Before you begin, ensure you have:
 
 1. **Docker & Docker Compose** installed
+
    ```bash
    # Verify installation
    docker --version
@@ -192,30 +193,30 @@ CORS_ORIGIN=https://yourdomain.com
 
 ### Development Commands
 
-| Command | Description |
-|---------|-------------|
-| `./docker-scripts.sh dev:start` | Start development environment |
-| `./docker-scripts.sh dev:stop` | Stop development environment |
-| `./docker-scripts.sh dev:logs [service]` | View logs (default: app) |
-| `./docker-scripts.sh dev:shell` | Open shell in app container |
-| `./docker-scripts.sh dev:studio` | Start Drizzle Studio |
+| Command                                  | Description                   |
+| ---------------------------------------- | ----------------------------- |
+| `./docker-scripts.sh dev:start`          | Start development environment |
+| `./docker-scripts.sh dev:stop`           | Stop development environment  |
+| `./docker-scripts.sh dev:logs [service]` | View logs (default: app)      |
+| `./docker-scripts.sh dev:shell`          | Open shell in app container   |
+| `./docker-scripts.sh dev:studio`         | Start Drizzle Studio          |
 
 ### Production Commands
 
-| Command | Description |
-|---------|-------------|
-| `./docker-scripts.sh prod:start` | Start production environment |
-| `./docker-scripts.sh prod:stop` | Stop production environment |
-| `./docker-scripts.sh prod:logs [service]` | View production logs |
-| `./docker-scripts.sh prod:migrate` | Run database migrations |
+| Command                                   | Description                  |
+| ----------------------------------------- | ---------------------------- |
+| `./docker-scripts.sh prod:start`          | Start production environment |
+| `./docker-scripts.sh prod:stop`           | Stop production environment  |
+| `./docker-scripts.sh prod:logs [service]` | View production logs         |
+| `./docker-scripts.sh prod:migrate`        | Run database migrations      |
 
 ### Utility Commands
 
-| Command | Description |
-|---------|-------------|
-| `./docker-scripts.sh clean` | Remove all containers and images |
-| `./docker-scripts.sh health` | Check application health |
-| `./docker-scripts.sh help` | Show help message |
+| Command                      | Description                      |
+| ---------------------------- | -------------------------------- |
+| `./docker-scripts.sh clean`  | Remove all containers and images |
+| `./docker-scripts.sh health` | Check application health         |
+| `./docker-scripts.sh help`   | Show help message                |
 
 ### Manual Docker Compose Commands
 
@@ -326,7 +327,7 @@ docker-compose -f docker-compose.dev.yml exec app env | grep NEON
 docker-compose -f docker-compose.dev.yml exec app node -e "
 import { db } from '#config/database.js';
 console.log('Testing connection...');
-try { 
+try {
   const result = await db.execute('SELECT 1 as test');
   console.log('Connection successful:', result);
 } catch (error) {
@@ -377,11 +378,11 @@ grep -v '^#' .env.development | xargs -I {} echo {}
 
 ## 📝 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/health` | Health check endpoint |
-| `POST` | `/api/auth/sign-up` | User registration |
-| `POST` | `/api/auth/sign-in` | User login (placeholder) |
+| Method | Endpoint             | Description               |
+| ------ | -------------------- | ------------------------- |
+| `GET`  | `/health`            | Health check endpoint     |
+| `POST` | `/api/auth/sign-up`  | User registration         |
+| `POST` | `/api/auth/sign-in`  | User login (placeholder)  |
 | `POST` | `/api/auth/sign-out` | User logout (placeholder) |
 
 ## 🤝 Contributing
@@ -399,7 +400,8 @@ This project is licensed under the ISC License - see the package.json file for d
 
 ---
 
-**Need Help?** 
+**Need Help?**
+
 - Check the [troubleshooting section](#troubleshooting)
 - Review Docker logs: `./docker-scripts.sh dev:logs`
 - Open an issue in the repository

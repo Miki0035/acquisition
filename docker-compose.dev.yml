@@ -5,11 +5,11 @@ services:
   neon-local:
     image: neondatabase/neon_local:latest
     ports:
-      - "5432:5432"
+      - '5432:5432'
     env_file:
       - .env.development
     healthcheck:
-      test: ["CMD", "pg_isready", "-h", "localhost", "-p", "5432", "-U", "neon"]
+      test: ['CMD', 'pg_isready', '-h', 'localhost', '-p', '5432', '-U', 'neon']
       interval: 5s
       timeout: 3s
       retries: 5
@@ -23,7 +23,7 @@ services:
       dockerfile: Dockerfile
       target: development
     ports:
-      - "3000:3000"
+      - '3000:3000'
     env_file:
       - .env.development
     volumes:
@@ -37,7 +37,13 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "node", "-e", "import('http').then(http => { const req = http.request('http://localhost:3000/health', res => process.exit(res.statusCode === 200 ? 0 : 1)); req.on('error', () => process.exit(1)); req.end(); })"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "import('http').then(http => { const req = http.request('http://localhost:3000/health', res => process.exit(res.statusCode === 200 ? 0 : 1)); req.on('error', () => process.exit(1)); req.end(); })",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -50,10 +56,20 @@ services:
       dockerfile: Dockerfile
       target: deps-dev
     ports:
-      - "4983:4983"
+      - '4983:4983'
     environment:
       - DATABASE_URL=postgres://neon:npg@neon-local:5432/neondb?sslmode=require
-    command: ["dumb-init", "npx", "drizzle-kit", "studio", "--host", "0.0.0.0", "--port", "4983"]
+    command:
+      [
+        'dumb-init',
+        'npx',
+        'drizzle-kit',
+        'studio',
+        '--host',
+        '0.0.0.0',
+        '--port',
+        '4983',
+      ]
     depends_on:
       neon-local:
         condition: service_healthy

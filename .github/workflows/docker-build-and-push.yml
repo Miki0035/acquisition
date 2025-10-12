@@ -69,7 +69,7 @@ jobs:
         run: |
           echo "## 🐳 Docker Build Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          
+
           if [[ "${{ steps.build.outcome }}" == "success" ]]; then
             echo "### ✅ Build Status: Success" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
@@ -107,7 +107,7 @@ jobs:
             echo "" >> $GITHUB_STEP_SUMMARY
             echo "Docker image build failed. Please check the build logs for details." >> $GITHUB_STEP_SUMMARY
           fi
-          
+
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "---" >> $GITHUB_STEP_SUMMARY
           echo "*Build completed at $(date)*" >> $GITHUB_STEP_SUMMARY
