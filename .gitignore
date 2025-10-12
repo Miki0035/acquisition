@@ -26,3 +26,6 @@ drizzle/
 .DS_Store
 Thumbs.db
 .neon_local/
+
+# Test
+coverage/
