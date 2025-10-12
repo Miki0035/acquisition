@@ -1,66 +1,66 @@
-version: '3.8'
+version: "3.8"
 
 services:
-  # Application service for production
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: production
-    ports:
-      - '3000:3000'
-    env_file:
-      - .env.production
-    volumes:
-      # Create volume for persistent logs
-      - ./logs:/usr/src/app/logs
-    restart: unless-stopped
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'node',
-          '-e',
-          "import('http').then(http => { const req = http.request('http://localhost:3000/health', res => process.exit(res.statusCode === 200 ? 0 : 1)); req.on('error', () => process.exit(1)); req.end(); })",
-        ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 512M
-        reservations:
-          cpus: '0.5'
-          memory: 256M
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-        window: 120s
+    # Application service for production
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: production
+        ports:
+            - "3000:3000"
+        env_file:
+            - .env.production
+        volumes:
+            # Create volume for persistent logs
+            - ./logs:/usr/src/app/logs
+        restart: unless-stopped
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "node",
+                    "-e",
+                    "import('http').then(http => { const req = http.request('http://localhost:3000/health', res => process.exit(res.statusCode === 200 ? 0 : 1)); req.on('error', () => process.exit(1)); req.end(); })",
+                ]
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 30s
+        deploy:
+            resources:
+                limits:
+                    cpus: "1.0"
+                    memory: 512M
+                reservations:
+                    cpus: "0.5"
+                    memory: 256M
+            restart_policy:
+                condition: on-failure
+                delay: 5s
+                max_attempts: 3
+                window: 120s
 
-  # Optional: Run database migrations
-  migrate:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: production
-    environment:
-      - NODE_ENV=production
-      - DATABASE_URL=${DATABASE_URL}
-    command: ['dumb-init', 'npm', 'run', 'db:migrate']
-    depends_on:
-      - app
-    profiles:
-      - migrate
-    restart: 'no'
+    # Optional: Run database migrations
+    migrate:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: production
+        environment:
+            - NODE_ENV=production
+            - DATABASE_URL=${DATABASE_URL}
+        command: ["dumb-init", "npm", "run", "db:migrate"]
+        depends_on:
+            - app
+        profiles:
+            - migrate
+        restart: "no"
 
 networks:
-  default:
-    name: acquisition-prod
+    default:
+        name: acquisition-prod
 
 volumes:
-  logs:
-    driver: local
+    logs:
+        driver: local

@@ -45,16 +45,16 @@ Before you begin, ensure you have:
 
 1. **Docker & Docker Compose** installed
 
-   ```bash
-   # Verify installation
-   docker --version
-   docker-compose --version
-   ```
+    ```bash
+    # Verify installation
+    docker --version
+    docker-compose --version
+    ```
 
 2. **Neon Database Account** ([Sign up here](https://neon.tech))
-   - Neon Project created
-   - Neon API Key generated
-   - Project ID noted
+    - Neon Project created
+    - Neon API Key generated
+    - Project ID noted
 
 3. **Git** for cloning the repository
 

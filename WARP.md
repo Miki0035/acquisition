@@ -56,9 +56,9 @@ The project uses Node.js import maps for clean internal imports:
 
 ```javascript
 // Import patterns defined in package.json
-import controller from '#controllers/auth.controller.js';
-import { db } from '#config/database.js';
-import { users } from '#models/user.model.js';
+import controller from "#controllers/auth.controller.js";
+import { db } from "#config/database.js";
+import { users } from "#models/user.model.js";
 ```
 
 **Core Directories:**

@@ -1,112 +1,112 @@
 name: Tests
 
 on:
-  push:
-    branches: [main, staging]
-  pull_request:
-    branches: [main, staging]
+    push:
+        branches: [main, staging]
+    pull_request:
+        branches: [main, staging]
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    name: Run Tests
+    test:
+        runs-on: ubuntu-latest
+        name: Run Tests
 
-    env:
-      NODE_ENV: test
-      NODE_OPTIONS: --experimental-vm-modules
-      DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
-
-    services:
-      postgres:
-        image: postgres:15
         env:
-          POSTGRES_USER: test_user
-          POSTGRES_PASSWORD: test_password
-          POSTGRES_DB: test_db
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
+            NODE_ENV: test
+            NODE_OPTIONS: --experimental-vm-modules
+            DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+        services:
+            postgres:
+                image: postgres:15
+                env:
+                    POSTGRES_USER: test_user
+                    POSTGRES_PASSWORD: test_password
+                    POSTGRES_DB: test_db
+                options: >-
+                    --health-cmd pg_isready
+                    --health-interval 10s
+                    --health-timeout 5s
+                    --health-retries 5
+                ports:
+                    - 5432:5432
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20.x'
-          cache: 'npm'
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
 
-      - name: Install dependencies
-        run: npm ci
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "20.x"
+                  cache: "npm"
 
-      - name: Run tests
-        id: test
-        run: |
-          if npm test 2>&1 | tee test-output.log; then
-            echo "tests_passed=true" >> $GITHUB_OUTPUT
-            echo "::notice::✅ All tests passed successfully!"
-          else
-            echo "tests_passed=false" >> $GITHUB_OUTPUT
-            echo "::error::❌ Some tests failed. Check the test output for details."
-            
-            # Extract and annotate test failures
-            if grep -q "FAIL" test-output.log; then
-              echo "::group::Failed Tests"
-              grep -A 5 "FAIL" test-output.log || true
-              echo "::endgroup::"
-            fi
-            
-            exit 1
-          fi
+            - name: Install dependencies
+              run: npm ci
 
-      - name: Upload coverage reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-report
-          path: |
-            coverage/
-            test-output.log
-          retention-days: 30
+            - name: Run tests
+              id: test
+              run: |
+                  if npm test 2>&1 | tee test-output.log; then
+                    echo "tests_passed=true" >> $GITHUB_OUTPUT
+                    echo "::notice::✅ All tests passed successfully!"
+                  else
+                    echo "tests_passed=false" >> $GITHUB_OUTPUT
+                    echo "::error::❌ Some tests failed. Check the test output for details."
+                    
+                    # Extract and annotate test failures
+                    if grep -q "FAIL" test-output.log; then
+                      echo "::group::Failed Tests"
+                      grep -A 5 "FAIL" test-output.log || true
+                      echo "::endgroup::"
+                    fi
+                    
+                    exit 1
+                  fi
 
-      - name: Generate test summary
-        if: always()
-        run: |
-          echo "## 🧪 Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+            - name: Upload coverage reports
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: coverage-report
+                  path: |
+                      coverage/
+                      test-output.log
+                  retention-days: 30
 
-          if [[ "${{ steps.test.outputs.tests_passed }}" == "true" ]]; then
-            echo "### ✅ Status: All Tests Passed" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "All test suites completed successfully!" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "### ❌ Status: Tests Failed" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Some tests failed. Please check the detailed logs above." >> $GITHUB_STEP_SUMMARY
-          fi
+            - name: Generate test summary
+              if: always()
+              run: |
+                  echo "## 🧪 Test Results" >> $GITHUB_STEP_SUMMARY
+                  echo "" >> $GITHUB_STEP_SUMMARY
 
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "### 📊 Coverage Report" >> $GITHUB_STEP_SUMMARY
+                  if [[ "${{ steps.test.outputs.tests_passed }}" == "true" ]]; then
+                    echo "### ✅ Status: All Tests Passed" >> $GITHUB_STEP_SUMMARY
+                    echo "" >> $GITHUB_STEP_SUMMARY
+                    echo "All test suites completed successfully!" >> $GITHUB_STEP_SUMMARY
+                  else
+                    echo "### ❌ Status: Tests Failed" >> $GITHUB_STEP_SUMMARY
+                    echo "" >> $GITHUB_STEP_SUMMARY
+                    echo "Some tests failed. Please check the detailed logs above." >> $GITHUB_STEP_SUMMARY
+                  fi
 
-          if [ -d "coverage" ]; then
-            if [ -f "coverage/coverage-summary.json" ]; then
-              echo "Coverage reports have been generated and uploaded as artifacts." >> $GITHUB_STEP_SUMMARY
-              echo "" >> $GITHUB_STEP_SUMMARY
-              echo "**Artifacts uploaded:**" >> $GITHUB_STEP_SUMMARY
-              echo "- 📁 Coverage reports (30 days retention)" >> $GITHUB_STEP_SUMMARY
-              echo "- 📄 Test output logs" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "Coverage collection was enabled but no summary was generated." >> $GITHUB_STEP_SUMMARY
-            fi
-          else
-            echo "No coverage directory found. Coverage may not be configured." >> $GITHUB_STEP_SUMMARY
-          fi
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "### 📊 Coverage Report" >> $GITHUB_STEP_SUMMARY
 
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "---" >> $GITHUB_STEP_SUMMARY
-          echo "*Test run completed at $(date)*" >> $GITHUB_STEP_SUMMARY
+                  if [ -d "coverage" ]; then
+                    if [ -f "coverage/coverage-summary.json" ]; then
+                      echo "Coverage reports have been generated and uploaded as artifacts." >> $GITHUB_STEP_SUMMARY
+                      echo "" >> $GITHUB_STEP_SUMMARY
+                      echo "**Artifacts uploaded:**" >> $GITHUB_STEP_SUMMARY
+                      echo "- 📁 Coverage reports (30 days retention)" >> $GITHUB_STEP_SUMMARY
+                      echo "- 📄 Test output logs" >> $GITHUB_STEP_SUMMARY
+                    else
+                      echo "Coverage collection was enabled but no summary was generated." >> $GITHUB_STEP_SUMMARY
+                    fi
+                  else
+                    echo "No coverage directory found. Coverage may not be configured." >> $GITHUB_STEP_SUMMARY
+                  fi
+
+                  echo "" >> $GITHUB_STEP_SUMMARY
+                  echo "---" >> $GITHUB_STEP_SUMMARY
+                  echo "*Test run completed at $(date)*" >> $GITHUB_STEP_SUMMARY
